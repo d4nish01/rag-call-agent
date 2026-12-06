@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rag-call-agent"
+version = "0.1.0"
+description = "Scheduled phone calls that brief a document and answer questions about it, grounded by RAG"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "requests>=2.31",
+    "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[project.scripts]
+rag-call-agent = "rag_call_agent.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
