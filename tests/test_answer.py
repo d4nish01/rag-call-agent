@@ -1,4 +1,4 @@
-from rag_call_agent.answer import LLMClient, answer_question, retrieve
+from rag_call_agent.answer import LLMClient, UNAVAILABLE, answer_question, retrieve
 from rag_call_agent.chunking import chunk_text
 from rag_call_agent.store import ChunkStore
 
@@ -40,4 +40,27 @@ def test_refusal_when_no_relevant_chunks(tmp_path):
 def test_retrieve_filters_low_scores(tmp_path):
     store = make_store(tmp_path)
     assert retrieve(store, "zzqxv wqkj vbt") == []
+    store.close()
+
+
+class FailingLLM(LLMClient):
+    def __init__(self, error):
+        self.error = error
+
+    def complete(self, prompt):
+        raise self.error
+
+
+def test_provider_outage_keeps_the_call_alive(tmp_path):
+    store = make_store(tmp_path)
+    llm = FailingLLM(OSError("connection reset"))
+    out = answer_question(store, llm, "what is the return window")
+    assert out == UNAVAILABLE
+    store.close()
+
+
+def test_malformed_provider_response_is_handled(tmp_path):
+    store = make_store(tmp_path)
+    llm = FailingLLM(KeyError("choices"))
+    assert answer_question(store, llm, "what is the return window") == UNAVAILABLE
     store.close()
